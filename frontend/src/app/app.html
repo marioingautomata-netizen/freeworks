@@ -64,8 +64,68 @@
           <span>Avance promedio</span>
           <strong>{{ progresoPromedio }}%</strong>
         </article>
+        
 
       </section>
+
+<!-- NOTIFICACIONES DE ATRASOS -->
+
+<section class="panel-alertas">
+
+  <div class="alertas-encabezado">
+    <h2>Notificaciones</h2>
+
+    <span class="alertas-contador">
+      {{ totalAlertas }} alertas
+    </span>
+  </div>
+
+  @if (cargandoAlertas) {
+    <p>Consultando notificaciones...</p>
+  }
+
+  @if (errorAlertas) {
+    <p class="error-formulario">
+      {{ errorAlertas }}
+    </p>
+  }
+
+  @if (!cargandoAlertas && !errorAlertas) {
+
+    @if (totalAlertas === 0) {
+      <p class="alertas-vacias">
+        No existen proyectos ni entregables atrasados.
+      </p>
+    }
+
+    @for (proyecto of proyectosVencidos; track proyecto.id) {
+      <div class="alerta-item">
+        <strong>Proyecto atrasado</strong>
+
+        <p>
+          {{ proyecto.nombre }} superó su fecha límite
+          ({{ proyecto.fecha_limite | date:'dd/MM/yyyy' }}).
+        </p>
+      </div>
+    }
+
+    @for (entregable of entregablesVencidos; track entregable.id) {
+      <div class="alerta-item">
+        <strong>Entregable vencido</strong>
+
+        <p>
+          {{ entregable.nombre }} del proyecto
+          {{ nombreProyecto(entregable.proyecto) }}
+          venció el
+          {{ entregable.fecha_entrega | date:'dd/MM/yyyy' }}.
+        </p>
+      </div>
+    }
+
+  }
+
+</section>
+
 
       <!-- LISTADO DE PROYECTOS -->
 
@@ -87,11 +147,11 @@
         <div class="filtros">
 
           <div class="campo-busqueda">
-            <label for="busqueda">Buscar proyecto</label>
+            <label for="busqueda">Buscar proyecto o entregable</label>
             <input
               id="busqueda"
               type="search"
-              placeholder="Nombre o descripción..."
+              placeholder="Proyecto, descripción o entregable..."
               [(ngModel)]="busqueda"
             />
           </div>
@@ -287,6 +347,83 @@
       }
 
       @if (!cargandoDetalle && !errorDetalle) {
+
+<!-- CONTROL MANUAL DE PROGRESO -->
+
+<section class="control-progreso">
+
+  <h3>Control de avance</h3>
+
+  <div class="progreso-texto">
+    <span>Avance actual</span>
+    <strong>{{ proyectoSeleccionado.progreso }}%</strong>
+  </div>
+
+  <div class="barra">
+    <div
+      class="barra-valor"
+      [style.width.%]="proyectoSeleccionado.progreso">
+    </div>
+  </div>
+
+  <p class="texto-progreso">
+    Progreso automático:
+    {{ proyectoSeleccionado.progreso_automatico }}%
+  </p>
+
+  <p class="texto-progreso">
+    Modo:
+    {{ proyectoSeleccionado.progreso_manual === null
+      ? 'Automático'
+      : 'Manual' }}
+  </p>
+
+  <label for="progreso-manual">
+    Establecer progreso manual (%)
+  </label>
+
+  <input
+    id="progreso-manual"
+    name="progresoManual"
+    type="number"
+    min="0"
+    max="100"
+    step="1"
+    placeholder="0 a 100"
+    [(ngModel)]="progresoManualEdit"
+  />
+
+  @if (errorProgreso) {
+    <p class="error-formulario">
+      {{ errorProgreso }}
+    </p>
+  }
+
+  @if (mensajeProgreso) {
+    <p class="mensaje-exito">
+      {{ mensajeProgreso }}
+    </p>
+  }
+
+  <div class="acciones-progreso">
+    <button
+      type="button"
+      [disabled]="guardandoProgreso"
+      (click)="guardarProgresoManual()">
+      Guardar progreso manual
+    </button>
+
+    <button
+      type="button"
+      class="boton-cerrar"
+      [disabled]="guardandoProgreso"
+      (click)="restablecerProgresoAutomatico()">
+      Usar cálculo automático
+    </button>
+  </div>
+
+</section>
+
 
         <!-- ENTREGABLES -->
 

@@ -509,3 +509,110 @@ button:hover {
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* Notificaciones de atrasos */
+
+.panel-alertas {
+  background: #fff;
+  border: 1px solid #e4eaf2;
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 36px;
+}
+
+.alertas-encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.alertas-encabezado h2 {
+  margin: 0;
+  font-size: 21px;
+}
+
+.alertas-contador {
+  color: #a52e2e;
+  background: #ffe8e8;
+  border-radius: 20px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.alerta-item {
+  background: #fff5f4;
+  border-left: 4px solid #db4545;
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin-top: 12px;
+}
+
+.alerta-item strong {
+  color: #a52e2e;
+}
+
+.alerta-item p {
+  color: #526078;
+  font-size: 14px;
+  margin-bottom: 0;
+  line-height: 1.5;
+}
+
+.alertas-vacias {
+  color: #617189;
+  margin: 0;
+}
+
+/* Control manual del avance */
+
+.control-progreso {
+  background: #f8faff;
+  border: 1px solid #e4eaf2;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 22px;
+}
+
+.control-progreso h3 {
+  margin: 0 0 18px;
+}
+
+.control-progreso label {
+  display: block;
+  margin: 16px 0 8px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.control-progreso input {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #d9e1ec;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.texto-progreso {
+  font-size: 13px;
+  color: #69778d;
+}
+
+.acciones-progreso {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.acciones-progreso button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.mensaje-exito {
+  color: #16804a;
+  font-size: 13px;
+}

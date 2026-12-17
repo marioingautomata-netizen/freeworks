@@ -47,4 +47,9 @@ agregarEntregable(
   );
 }
 
+obtenerTodos(): Observable<Entregable[]> {
+  return this.http.get<Entregable[]>(this.apiUrl);
+}
+
+
 }

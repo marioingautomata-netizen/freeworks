@@ -36,6 +36,34 @@ export class App implements OnInit {
   cargando = true;
   error = '';
 
+  todosLosEntregables: Entregable[] = [];
+  cargandoAlertas = false;
+  errorAlertas = '';
+
+get proyectosVencidos(): Proyecto[] {
+  return this.proyectos.filter(
+    proyecto => proyecto.estado_actual === 'ATRASADO'
+  );
+}
+
+get entregablesVencidos(): Entregable[] {
+  return this.todosLosEntregables.filter(
+    entregable => entregable.atrasado
+  );
+}
+
+get totalAlertas(): number {
+  return this.proyectosVencidos.length +
+    this.entregablesVencidos.length;
+}
+
+nombreProyecto(proyectoId: number): string {
+  return this.proyectos.find(
+    proyecto => proyecto.id === proyectoId
+  )?.nombre ?? `Proyecto #${proyectoId}`;
+}
+
+
   // Filtros
   busqueda = '';
   filtroCliente = '';
@@ -52,6 +80,10 @@ export class App implements OnInit {
 
   guardandoEntregable = false;
   errorEntregable = '';
+  progresoManualEdit: number | null = null;
+  guardandoProgreso = false;
+  errorProgreso = '';
+  mensajeProgreso = '';
   comentarios: Comentario[] = [];
   nuevoAutor = '';
   nuevoMensaje = '';
@@ -75,10 +107,13 @@ cargarProyectos(): void {
     next: (datos) => {
       this.proyectos = datos;
       this.cargando = false;
+      // Actualizar las notificaciones al consultar proyectos.
+      this.cargarAlertas();
 
       // Notificar a Angular que debe actualizar la interfaz.
       this.cdr.markForCheck();
     },
+    
 
     error: (err) => {
       console.error('Error al cargar proyectos:', err);
@@ -138,36 +173,48 @@ cargarProyectos(): void {
     ].sort();
   }
 
-  get proyectosFiltrados(): Proyecto[] {
-    const texto = this.busqueda.trim().toLowerCase();
+  
+get proyectosFiltrados(): Proyecto[] {
+  const texto = this.busqueda.trim().toLowerCase();
 
-    return this.proyectos.filter(proyecto => {
+  return this.proyectos.filter(proyecto => {
 
-      const coincideBusqueda =
-        !texto ||
-        proyecto.nombre.toLowerCase().includes(texto) ||
-        proyecto.descripcion.toLowerCase().includes(texto);
+    // Buscar por nombre o descripción del proyecto.
+    const coincideProyecto =
+      proyecto.nombre.toLowerCase().includes(texto) ||
+      proyecto.descripcion.toLowerCase().includes(texto);
 
-      const coincideCliente =
-        !this.filtroCliente ||
-        proyecto.cliente_nombre === this.filtroCliente;
-
-      const coincideEstado =
-        !this.filtroEstado ||
-        proyecto.estado_actual === this.filtroEstado;
-
-      const coincidePrioridad =
-        !this.filtroPrioridad ||
-        proyecto.prioridad === this.filtroPrioridad;
-
-      return (
-        coincideBusqueda &&
-        coincideCliente &&
-        coincideEstado &&
-        coincidePrioridad
+    // Buscar también por nombre del entregable.
+    const coincideEntregable =
+      this.todosLosEntregables.some(entregable =>
+        entregable.proyecto === proyecto.id &&
+        entregable.nombre.toLowerCase().includes(texto)
       );
-    });
-  }
+
+    const coincideBusqueda =
+      !texto || coincideProyecto || coincideEntregable;
+
+    const coincideCliente =
+      !this.filtroCliente ||
+      proyecto.cliente_nombre === this.filtroCliente;
+
+    const coincideEstado =
+      !this.filtroEstado ||
+      proyecto.estado_actual === this.filtroEstado;
+
+    const coincidePrioridad =
+      !this.filtroPrioridad ||
+      proyecto.prioridad === this.filtroPrioridad;
+
+    return (
+      coincideBusqueda &&
+      coincideCliente &&
+      coincideEstado &&
+      coincidePrioridad
+    );
+  });
+}
+
 
   limpiarFiltros(): void {
     this.busqueda = '';
@@ -181,6 +228,9 @@ cargarProyectos(): void {
   
 verDetalle(proyecto: Proyecto): void {
   this.proyectoSeleccionado = proyecto;
+  this.progresoManualEdit = proyecto.progreso_manual;
+  this.errorProgreso = '';
+  this.mensajeProgreso = '';
 
   this.entregables = [];
   this.comentarios = [];
@@ -409,4 +459,108 @@ agregarEntregable(): void {
     }
   });
 }
+
+cargarAlertas(): void {
+  this.cargandoAlertas = true;
+  this.errorAlertas = '';
+
+  this.entregablesService.obtenerTodos().subscribe({
+    next: (datos) => {
+      this.todosLosEntregables = datos;
+      this.cargandoAlertas = false;
+      this.cdr.markForCheck();
+    },
+
+    error: (err) => {
+      console.error('Error al consultar alertas:', err);
+      this.errorAlertas =
+        'No se pudieron consultar los entregables vencidos.';
+      this.cargandoAlertas = false;
+      this.cdr.markForCheck();
+    }
+  });
+}
+
+guardarProgresoManual(): void {
+  if (!this.proyectoSeleccionado || this.guardandoProgreso) {
+    return;
+  }
+
+  const valor = this.progresoManualEdit;
+
+  if (
+    valor === null ||
+    !Number.isInteger(valor) ||
+    valor < 0 ||
+    valor > 100
+  ) {
+    this.errorProgreso =
+      'Ingresa un porcentaje entero entre 0 y 100.';
+    return;
+  }
+
+  this.actualizarProgresoProyecto(valor);
+}
+
+restablecerProgresoAutomatico(): void {
+  if (!this.proyectoSeleccionado || this.guardandoProgreso) {
+    return;
+  }
+
+  this.actualizarProgresoProyecto(null);
+}
+
+private actualizarProgresoProyecto(
+  valor: number | null
+): void {
+  if (!this.proyectoSeleccionado) {
+    return;
+  }
+
+  const proyectoId = this.proyectoSeleccionado.id;
+
+  this.guardandoProgreso = true;
+  this.errorProgreso = '';
+  this.mensajeProgreso = '';
+
+  this.proyectosService.actualizarProgreso(
+    proyectoId,
+    valor
+  ).subscribe({
+    next: (actualizado) => {
+
+      // Actualizar el proyecto mostrado en el panel.
+      if (this.proyectoSeleccionado?.id === proyectoId) {
+        this.proyectoSeleccionado = actualizado;
+        this.progresoManualEdit = actualizado.progreso_manual;
+      }
+
+      // Actualizar tarjetas e indicadores del dashboard.
+      this.proyectos = this.proyectos.map(proyecto =>
+        proyecto.id === actualizado.id
+          ? actualizado
+          : proyecto
+      );
+
+      this.mensajeProgreso = valor === null
+        ? 'Se restauró el cálculo automático.'
+        : 'El progreso manual se guardó correctamente.';
+
+      this.guardandoProgreso = false;
+      this.cdr.markForCheck();
+    },
+
+    error: (err) => {
+      console.error('Error al actualizar progreso:', err);
+
+      this.errorProgreso =
+        'No se pudo actualizar el progreso del proyecto.';
+
+      this.guardandoProgreso = false;
+      this.cdr.markForCheck();
+    }
+  });
+}
+
+
 }

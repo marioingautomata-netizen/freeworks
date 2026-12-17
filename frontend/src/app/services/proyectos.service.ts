@@ -23,4 +23,15 @@ export class ProyectosService {
       `${this.apiUrl}${id}/`
     );
   }
+
+actualizarProgreso(
+  proyectoId: number,
+  progresoManual: number | null
+): Observable<Proyecto> {
+  return this.http.patch<Proyecto>(
+    `${this.apiUrl}${proyectoId}/`,
+    { progreso_manual: progresoManual }
+  );
+}
+
 }
