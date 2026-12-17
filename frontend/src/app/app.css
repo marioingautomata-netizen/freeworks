@@ -316,3 +316,196 @@ button:hover {
     padding: 20px;
   }
 }
+
+/* Detalle de proyectos */
+
+.boton-detalle {
+  width: 100%;
+  margin-top: 22px;
+}
+
+.detalle-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(15, 23, 42, 0.65);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+}
+
+.detalle-panel {
+  background: white;
+  color: #17243b;
+  width: 100%;
+  max-width: 850px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 16px;
+  padding: 30px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.detalle-encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e4eaf2;
+}
+
+.detalle-encabezado h2 {
+  margin: 0 0 8px;
+}
+
+.detalle-encabezado p {
+  color: #69778d;
+  margin: 0;
+}
+
+.boton-cerrar {
+  background: #edf1f7;
+  color: #34445d;
+}
+
+.detalle-panel h3 {
+  margin: 28px 0 16px;
+}
+
+.lista-detalle {
+  display: grid;
+  gap: 12px;
+}
+
+.item-detalle {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 18px;
+  border: 1px solid #e4eaf2;
+  border-radius: 10px;
+}
+
+.item-detalle p {
+  color: #69778d;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.item-detalle small {
+  display: block;
+  color: #75839a;
+  margin-top: 8px;
+}
+
+.item-detalle.comentario {
+  display: block;
+  background: #f8faff;
+}
+
+@media (max-width: 650px) {
+  .detalle-overlay {
+    padding: 10px;
+  }
+
+  .detalle-panel {
+    padding: 20px;
+    max-height: 95vh;
+  }
+
+  .detalle-encabezado,
+  .item-detalle {
+    flex-direction: column;
+  }
+}
+.boton-cumplimiento {
+  padding: 9px 12px;
+  font-size: 12px;
+  white-space: nowrap;
+  background: #346ee8;
+}
+
+.boton-cumplimiento:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Formulario de comentarios */
+
+.formulario-comentario {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  margin-bottom: 22px;
+  background: #f8faff;
+  border: 1px solid #e4eaf2;
+  border-radius: 12px;
+}
+
+.formulario-comentario h4 {
+  margin: 0 0 6px;
+}
+
+.formulario-comentario label {
+  font-size: 13px;
+  font-weight: bold;
+  color: #526078;
+}
+
+.formulario-comentario input,
+.formulario-comentario textarea {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #d9e1ec;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.formulario-comentario button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.error-formulario {
+  color: #b42318;
+  font-size: 13px;
+}
+
+/* Formulario para nuevos entregables */
+
+.formulario-entregable {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  margin-bottom: 22px;
+  background: #f8faff;
+  border: 1px solid #e4eaf2;
+  border-radius: 12px;
+}
+
+.formulario-entregable h4 {
+  margin: 0 0 6px;
+}
+
+.formulario-entregable label {
+  font-size: 13px;
+  font-weight: bold;
+  color: #526078;
+}
+
+.formulario-entregable input,
+.formulario-entregable textarea {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #d9e1ec;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.formulario-entregable button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

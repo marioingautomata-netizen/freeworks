@@ -1,34 +1,50 @@
+
+<!-- PANEL PRINCIPAL FREEWORKS -->
+
 <div class="contenedor">
+
   <header class="encabezado">
     <div>
       <h1>FreeWorks</h1>
       <p>Panel de gestión de proyectos freelance</p>
     </div>
+
     <span class="etiqueta">MVP</span>
   </header>
 
   <main>
+
+    <!-- RESUMEN GENERAL -->
+
     <section class="titulo-seccion">
       <div>
         <h2>Resumen general</h2>
         <p>Indicadores de tus proyectos y entregas.</p>
       </div>
 
-      <button (click)="cargarProyectos()">
+      <button type="button" (click)="cargarProyectos()">
         Actualizar proyectos
       </button>
     </section>
 
     @if (cargando) {
-      <div class="mensaje">Cargando información...</div>
+      <div class="mensaje">
+        Cargando información...
+      </div>
     }
 
     @if (error) {
-      <div class="mensaje error">{{ error }}</div>
+      <div class="mensaje error">
+        {{ error }}
+      </div>
     }
 
     @if (!cargando && !error) {
+
+      <!-- INDICADORES -->
+
       <section class="indicadores">
+
         <article class="indicador">
           <span>Total proyectos</span>
           <strong>{{ totalProyectos }}</strong>
@@ -48,20 +64,28 @@
           <span>Avance promedio</span>
           <strong>{{ progresoPromedio }}%</strong>
         </article>
+
       </section>
 
+      <!-- LISTADO DE PROYECTOS -->
+
       <section class="seccion-proyectos">
+
         <div class="titulo-seccion">
           <div>
             <h2>Mis proyectos</h2>
             <p>Consulta, busca y filtra tus proyectos.</p>
           </div>
+
           <span class="contador">
             {{ proyectosFiltrados.length }} resultados
           </span>
         </div>
 
+        <!-- FILTROS -->
+
         <div class="filtros">
+
           <div class="campo-busqueda">
             <label for="busqueda">Buscar proyecto</label>
             <input
@@ -74,17 +98,28 @@
 
           <div>
             <label for="cliente">Cliente</label>
-            <select id="cliente" [(ngModel)]="filtroCliente">
+            <select
+              id="cliente"
+              [(ngModel)]="filtroCliente">
+
               <option value="">Todos</option>
+
               @for (cliente of clientes; track cliente) {
-                <option [value]="cliente">{{ cliente }}</option>
+                <option [value]="cliente">
+                  {{ cliente }}
+                </option>
               }
+
             </select>
           </div>
 
           <div>
             <label for="estado">Estado</label>
-            <select id="estado" [(ngModel)]="filtroEstado">
+
+            <select
+              id="estado"
+              [(ngModel)]="filtroEstado">
+
               <option value="">Todos</option>
               <option value="PENDIENTE">Pendiente</option>
               <option value="EN_PROGRESO">En progreso</option>
@@ -95,7 +130,11 @@
 
           <div>
             <label for="prioridad">Prioridad</label>
-            <select id="prioridad" [(ngModel)]="filtroPrioridad">
+
+            <select
+              id="prioridad"
+              [(ngModel)]="filtroPrioridad">
+
               <option value="">Todas</option>
               <option value="BAJA">Baja</option>
               <option value="MEDIA">Media</option>
@@ -103,15 +142,25 @@
             </select>
           </div>
 
-          <button class="boton-limpiar" (click)="limpiarFiltros()">
+          <button
+            type="button"
+            class="boton-limpiar"
+            (click)="limpiarFiltros()">
             Limpiar
           </button>
+
         </div>
 
+        <!-- TARJETAS -->
+
         <div class="grid-proyectos">
+
           @for (proyecto of proyectosFiltrados; track proyecto.id) {
+
             <article class="tarjeta">
+
               <div class="tarjeta-superior">
+
                 <span class="cliente">
                   {{ proyecto.cliente_nombre }}
                 </span>
@@ -119,12 +168,16 @@
                 <span
                   class="estado"
                   [ngClass]="proyecto.estado_actual.toLowerCase()">
+
                   {{ proyecto.estado_actual.replaceAll('_', ' ') }}
                 </span>
               </div>
 
               <h3>{{ proyecto.nombre }}</h3>
-              <p class="descripcion">{{ proyecto.descripcion }}</p>
+
+              <p class="descripcion">
+                {{ proyecto.descripcion }}
+              </p>
 
               <div class="detalle">
                 <span>Prioridad</span>
@@ -139,6 +192,7 @@
               </div>
 
               <div class="progreso">
+
                 <div class="progreso-texto">
                   <span>Avance del proyecto</span>
                   <strong>{{ proyecto.progreso }}%</strong>
@@ -150,15 +204,321 @@
                     [style.width.%]="proyecto.progreso">
                   </div>
                 </div>
+
               </div>
+
+              <button
+                class="boton-detalle"
+                type="button"
+                (click)="verDetalle(proyecto)">
+                Ver entregables y comentarios
+              </button>
+
             </article>
+
           } @empty {
+
             <div class="mensaje">
               No se encontraron proyectos con estos filtros.
             </div>
+
           }
+
         </div>
+
       </section>
+
     }
+
   </main>
+
 </div>
+
+
+<!-- PANEL DE DETALLE DEL PROYECTO -->
+
+@if (proyectoSeleccionado) {
+
+  <div class="detalle-overlay">
+
+    <section
+      class="detalle-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-detalle">
+
+      <!-- ENCABEZADO -->
+
+      <div class="detalle-encabezado">
+
+        <div>
+          <h2 id="titulo-detalle">
+            {{ proyectoSeleccionado.nombre }}
+          </h2>
+
+          <p>
+            {{ proyectoSeleccionado.cliente_nombre }}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="boton-cerrar"
+          (click)="cerrarDetalle()">
+          Cerrar
+        </button>
+
+      </div>
+
+      @if (cargandoDetalle) {
+
+        <div class="mensaje">
+          Consultando entregables y comentarios...
+        </div>
+
+      }
+
+      @if (errorDetalle) {
+
+        <div class="mensaje error">
+          {{ errorDetalle }}
+        </div>
+
+      }
+
+      @if (!cargandoDetalle && !errorDetalle) {
+
+        <!-- ENTREGABLES -->
+
+        <h3>Entregables</h3>
+
+<form
+  class="formulario-entregable"
+  (ngSubmit)="agregarEntregable()">
+
+  <h4>Agregar nuevo entregable</h4>
+
+  <label for="entregable-nombre">Nombre</label>
+  <input
+    id="entregable-nombre"
+    name="entregableNombre"
+    type="text"
+    maxlength="200"
+    placeholder="Nombre del entregable"
+    [(ngModel)]="nuevoEntregableNombre"
+    required
+  />
+
+  <label for="entregable-descripcion">Descripción</label>
+  <textarea
+    id="entregable-descripcion"
+    name="entregableDescripcion"
+    rows="3"
+    placeholder="Descripción del trabajo"
+    [(ngModel)]="nuevoEntregableDescripcion"
+    required>
+  </textarea>
+
+  <label for="entregable-fecha">Fecha de entrega</label>
+  <input
+    id="entregable-fecha"
+    name="entregableFecha"
+    type="date"
+    [(ngModel)]="nuevoEntregableFecha"
+    required
+  />
+
+  <label for="entregable-archivo">
+    Archivo simulado
+  </label>
+  <input
+    id="entregable-archivo"
+    name="entregableArchivo"
+    type="text"
+    maxlength="255"
+    placeholder="Ejemplo: documento.pdf"
+    [(ngModel)]="nuevoEntregableArchivo"
+  />
+
+  @if (errorEntregable) {
+    <p class="error-formulario">
+      {{ errorEntregable }}
+    </p>
+  }
+
+  <button
+    type="submit"
+    [disabled]="guardandoEntregable">
+
+    {{ guardandoEntregable
+      ? 'Guardando...'
+      : 'Agregar entregable' }}
+
+  </button>
+</form>
+
+
+        <div class="lista-detalle">
+
+          @for (entregable of entregables; track entregable.id) {
+
+            <div class="item-detalle">
+
+              <div>
+
+                <strong>
+                  {{ entregable.nombre }}
+                </strong>
+
+                <p>
+                  {{ entregable.descripcion }}
+                </p>
+
+                <small>
+                  Fecha de entrega:
+                  {{ entregable.fecha_entrega | date:'dd/MM/yyyy' }}
+                </small>
+
+                @if (entregable.archivo_simulado) {
+
+                  <small>
+                    Archivo:
+                    {{ entregable.archivo_simulado }}
+                  </small>
+
+                }
+
+              </div>
+
+              <span
+                class="estado"
+                [ngClass]="entregable.completado
+                  ? 'finalizado'
+                  : (entregable.atrasado
+                    ? 'atrasado'
+                    : 'pendiente')">
+
+                {{ entregable.completado
+                  ? 'COMPLETADO'
+                  : (entregable.atrasado
+                    ? 'ATRASADO'
+                    : 'PENDIENTE') }}
+
+              </span>
+
+<button
+  type="button"
+  class="boton-cumplimiento"
+  [disabled]="actualizandoEntregableId !== null"
+  (click)="cambiarCumplimiento(entregable)">
+
+  @if (actualizandoEntregableId === entregable.id) {
+    Guardando...
+  } @else {
+    {{ entregable.completado
+      ? 'Marcar pendiente'
+      : 'Marcar completado' }}
+  }
+
+</button>
+
+
+            </div>
+
+          } @empty {
+
+            <div class="mensaje">
+              No hay entregables registrados.
+            </div>
+
+          }
+
+        </div>
+
+        <!-- COMENTARIOS -->
+
+        <h3>Comentarios del cliente</h3>
+
+<form
+  class="formulario-comentario"
+  (ngSubmit)="agregarComentario()">
+
+  <h4>Agregar comentario</h4>
+
+  <label for="autor-comentario">Autor</label>
+  <input
+    id="autor-comentario"
+    name="autorComentario"
+    type="text"
+    maxlength="120"
+    placeholder="Nombre del cliente"
+    [(ngModel)]="nuevoAutor"
+    required
+  />
+
+  <label for="mensaje-comentario">Comentario</label>
+  <textarea
+    id="mensaje-comentario"
+    name="mensajeComentario"
+    rows="3"
+    placeholder="Escribe el comentario..."
+    [(ngModel)]="nuevoMensaje"
+    required>
+  </textarea>
+
+  @if (errorComentario) {
+    <p class="error-formulario">
+      {{ errorComentario }}
+    </p>
+  }
+
+  <button
+    type="submit"
+    [disabled]="guardandoComentario">
+
+    {{ guardandoComentario
+      ? 'Guardando...'
+      : 'Guardar comentario' }}
+
+  </button>
+
+</form>
+
+
+        <div class="lista-detalle">
+
+          @for (comentario of comentarios; track comentario.id) {
+
+            <div class="item-detalle comentario">
+
+              <strong>
+                {{ comentario.autor }}
+              </strong>
+
+              <p>
+                {{ comentario.mensaje }}
+              </p>
+
+              <small>
+                {{ comentario.fecha_creacion | date:'dd/MM/yyyy HH:mm' }}
+              </small>
+
+            </div>
+
+          } @empty {
+
+            <div class="mensaje">
+              No hay comentarios registrados.
+            </div>
+
+          }
+
+        </div>
+
+      }
+
+    </section>
+
+  </div>
+
+}
