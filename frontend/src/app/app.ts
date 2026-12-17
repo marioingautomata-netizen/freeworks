@@ -1,12 +1,42 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+import { Proyecto } from './models/proyecto.model';
+import { ProyectosService } from './services/proyectos.service';
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.css',
+  standalone: true,
+  imports: [CommonModule],
   templateUrl: './app.html',
+  styleUrl: './app.css'
 })
-export class App {
-  protected readonly title = signal('frontend');
+export class App implements OnInit {
+
+  private readonly proyectosService = inject(ProyectosService);
+
+  proyectos: Proyecto[] = [];
+  cargando = true;
+  error = '';
+
+  ngOnInit(): void {
+    this.cargarProyectos();
+  }
+
+  cargarProyectos(): void {
+    this.cargando = true;
+    this.error = '';
+
+    this.proyectosService.obtenerProyectos().subscribe({
+      next: (datos) => {
+        this.proyectos = datos;
+        this.cargando = false;
+      },
+      error: (err) => {
+        console.error('Error al cargar proyectos:', err);
+        this.error = 'No se pudieron cargar los proyectos desde Django.';
+        this.cargando = false;
+      }
+    });
+  }
 }

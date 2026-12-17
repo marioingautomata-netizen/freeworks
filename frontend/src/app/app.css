@@ -1,0 +1,206 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f3f6fb;
+  color: #17243b;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.contenedor {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #14243e;
+  color: white;
+  padding: 28px 32px;
+  border-radius: 16px;
+  margin-bottom: 36px;
+}
+
+.encabezado h1 {
+  margin: 0;
+  font-size: 32px;
+}
+
+.encabezado p {
+  color: #c7d5ea;
+  margin-bottom: 0;
+}
+
+.etiqueta {
+  background: #346ee8;
+  padding: 8px 16px;
+  border-radius: 24px;
+  font-weight: bold;
+}
+
+.titulo-seccion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.titulo-seccion h2 {
+  font-size: 27px;
+  margin: 0 0 8px;
+}
+
+.titulo-seccion p {
+  margin: 0;
+  color: #69778d;
+}
+
+button {
+  border: none;
+  background: #346ee8;
+  color: white;
+  padding: 12px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #2258ce;
+}
+
+.grid-proyectos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 22px;
+}
+
+.tarjeta {
+  background: white;
+  border: 1px solid #e4eaf2;
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 6px 20px rgba(20, 36, 62, 0.05);
+}
+
+.tarjeta-superior,
+.detalle,
+.progreso-texto {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.cliente {
+  color: #617189;
+  font-size: 13px;
+}
+
+.estado {
+  background: #e8edf5;
+  border-radius: 20px;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.estado.en_progreso {
+  color: #1e63b4;
+  background: #e3f0ff;
+}
+
+.estado.finalizado {
+  color: #16804a;
+  background: #dff8e9;
+}
+
+.estado.atrasado {
+  color: #bc3838;
+  background: #ffe8e8;
+}
+
+.estado.pendiente {
+  color: #956b15;
+  background: #fff2d2;
+}
+
+.tarjeta h3 {
+  font-size: 19px;
+  margin: 22px 0 12px;
+}
+
+.descripcion {
+  color: #69778d;
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 65px;
+}
+
+.detalle {
+  padding: 12px 0;
+  border-bottom: 1px solid #edf0f5;
+  font-size: 14px;
+}
+
+.detalle span,
+.progreso-texto span {
+  color: #69778d;
+}
+
+.progreso {
+  margin-top: 22px;
+}
+
+.progreso-texto {
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.barra {
+  background: #e9eef6;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.barra-valor {
+  background: #346ee8;
+  height: 100%;
+  border-radius: 10px;
+  transition: width 0.3s ease;
+}
+
+.mensaje {
+  padding: 24px;
+  background: white;
+  border-radius: 12px;
+  color: #617189;
+}
+
+.mensaje.error {
+  color: #b42318;
+  background: #fff0ee;
+}
+
+@media (max-width: 650px) {
+  .contenedor {
+    padding: 16px;
+  }
+
+  .encabezado {
+    padding: 22px;
+  }
+
+  .titulo-seccion {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .grid-proyectos {
+    grid-template-columns: 1fr;
+  }
+}
