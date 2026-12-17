@@ -4,15 +4,14 @@
       <h1>FreeWorks</h1>
       <p>Panel de gestión de proyectos freelance</p>
     </div>
-
     <span class="etiqueta">MVP</span>
   </header>
 
   <main>
     <section class="titulo-seccion">
       <div>
-        <h2>Mis proyectos</h2>
-        <p>Consulta el estado y avance de tus proyectos.</p>
+        <h2>Resumen general</h2>
+        <p>Indicadores de tus proyectos y entregas.</p>
       </div>
 
       <button (click)="cargarProyectos()">
@@ -21,76 +20,145 @@
     </section>
 
     @if (cargando) {
-      <div class="mensaje">
-        Cargando proyectos desde Django...
-      </div>
+      <div class="mensaje">Cargando información...</div>
     }
 
     @if (error) {
-      <div class="mensaje error">
-        {{ error }}
-      </div>
+      <div class="mensaje error">{{ error }}</div>
     }
 
     @if (!cargando && !error) {
-      <div class="grid-proyectos">
+      <section class="indicadores">
+        <article class="indicador">
+          <span>Total proyectos</span>
+          <strong>{{ totalProyectos }}</strong>
+        </article>
 
-        @for (proyecto of proyectos; track proyecto.id) {
-          <article class="tarjeta">
+        <article class="indicador">
+          <span>En progreso</span>
+          <strong>{{ proyectosEnProgreso }}</strong>
+        </article>
 
-            <div class="tarjeta-superior">
-              <span class="cliente">
-                {{ proyecto.cliente_nombre }}
-              </span>
+        <article class="indicador">
+          <span>Atrasados</span>
+          <strong>{{ proyectosAtrasados }}</strong>
+        </article>
 
-              <span
-                class="estado"
-                [ngClass]="proyecto.estado_actual.toLowerCase()">
-                {{ proyecto.estado_actual.replaceAll('_', ' ') }}
-              </span>
-            </div>
+        <article class="indicador">
+          <span>Avance promedio</span>
+          <strong>{{ progresoPromedio }}%</strong>
+        </article>
+      </section>
 
-            <h3>{{ proyecto.nombre }}</h3>
+      <section class="seccion-proyectos">
+        <div class="titulo-seccion">
+          <div>
+            <h2>Mis proyectos</h2>
+            <p>Consulta, busca y filtra tus proyectos.</p>
+          </div>
+          <span class="contador">
+            {{ proyectosFiltrados.length }} resultados
+          </span>
+        </div>
 
-            <p class="descripcion">
-              {{ proyecto.descripcion }}
-            </p>
+        <div class="filtros">
+          <div class="campo-busqueda">
+            <label for="busqueda">Buscar proyecto</label>
+            <input
+              id="busqueda"
+              type="search"
+              placeholder="Nombre o descripción..."
+              [(ngModel)]="busqueda"
+            />
+          </div>
 
-            <div class="detalle">
-              <span>Prioridad</span>
-              <strong>{{ proyecto.prioridad }}</strong>
-            </div>
+          <div>
+            <label for="cliente">Cliente</label>
+            <select id="cliente" [(ngModel)]="filtroCliente">
+              <option value="">Todos</option>
+              @for (cliente of clientes; track cliente) {
+                <option [value]="cliente">{{ cliente }}</option>
+              }
+            </select>
+          </div>
 
-            <div class="detalle">
-              <span>Fecha límite</span>
-              <strong>
-                {{ proyecto.fecha_limite | date:'dd/MM/yyyy' }}
-              </strong>
-            </div>
+          <div>
+            <label for="estado">Estado</label>
+            <select id="estado" [(ngModel)]="filtroEstado">
+              <option value="">Todos</option>
+              <option value="PENDIENTE">Pendiente</option>
+              <option value="EN_PROGRESO">En progreso</option>
+              <option value="FINALIZADO">Finalizado</option>
+              <option value="ATRASADO">Atrasado</option>
+            </select>
+          </div>
 
-            <div class="progreso">
-              <div class="progreso-texto">
-                <span>Avance del proyecto</span>
-                <strong>{{ proyecto.progreso }}%</strong>
+          <div>
+            <label for="prioridad">Prioridad</label>
+            <select id="prioridad" [(ngModel)]="filtroPrioridad">
+              <option value="">Todas</option>
+              <option value="BAJA">Baja</option>
+              <option value="MEDIA">Media</option>
+              <option value="ALTA">Alta</option>
+            </select>
+          </div>
+
+          <button class="boton-limpiar" (click)="limpiarFiltros()">
+            Limpiar
+          </button>
+        </div>
+
+        <div class="grid-proyectos">
+          @for (proyecto of proyectosFiltrados; track proyecto.id) {
+            <article class="tarjeta">
+              <div class="tarjeta-superior">
+                <span class="cliente">
+                  {{ proyecto.cliente_nombre }}
+                </span>
+
+                <span
+                  class="estado"
+                  [ngClass]="proyecto.estado_actual.toLowerCase()">
+                  {{ proyecto.estado_actual.replaceAll('_', ' ') }}
+                </span>
               </div>
 
-              <div class="barra">
-                <div
-                  class="barra-valor"
-                  [style.width.%]="proyecto.progreso">
+              <h3>{{ proyecto.nombre }}</h3>
+              <p class="descripcion">{{ proyecto.descripcion }}</p>
+
+              <div class="detalle">
+                <span>Prioridad</span>
+                <strong>{{ proyecto.prioridad }}</strong>
+              </div>
+
+              <div class="detalle">
+                <span>Fecha límite</span>
+                <strong>
+                  {{ proyecto.fecha_limite | date:'dd/MM/yyyy' }}
+                </strong>
+              </div>
+
+              <div class="progreso">
+                <div class="progreso-texto">
+                  <span>Avance del proyecto</span>
+                  <strong>{{ proyecto.progreso }}%</strong>
+                </div>
+
+                <div class="barra">
+                  <div
+                    class="barra-valor"
+                    [style.width.%]="proyecto.progreso">
+                  </div>
                 </div>
               </div>
+            </article>
+          } @empty {
+            <div class="mensaje">
+              No se encontraron proyectos con estos filtros.
             </div>
-
-          </article>
-        } @empty {
-          <div class="mensaje">
-            No hay proyectos registrados.
-          </div>
-        }
-
-      </div>
+          }
+        </div>
+      </section>
     }
-
   </main>
 </div>
