@@ -43,6 +43,7 @@ INSTALLED_APPS = [
 
     # Aplicación FreeWorks
     'proyectos',
+    'django_filters',
 ]
 
 MIDDLEWARE = [
