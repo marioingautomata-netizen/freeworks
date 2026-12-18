@@ -12,7 +12,7 @@ export class ComentariosService {
   private readonly http = inject(HttpClient);
 
   private readonly apiUrl =
-    'http://127.0.0.1:8000/api/comentarios/';
+    '/api/proyectos/';
 
   obtenerPorProyecto(proyectoId: number): Observable<Comentario[]> {
     const params = new HttpParams()

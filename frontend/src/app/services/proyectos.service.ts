@@ -12,7 +12,7 @@ export class ProyectosService {
   private readonly http = inject(HttpClient);
 
   private readonly apiUrl =
-    'http://127.0.0.1:8000/api/proyectos/';
+    '/api/proyectos/';
 
   obtenerProyectos(): Observable<Proyecto[]> {
     return this.http.get<Proyecto[]>(this.apiUrl);

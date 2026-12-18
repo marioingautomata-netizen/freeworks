@@ -12,7 +12,7 @@ export class EntregablesService {
   private readonly http = inject(HttpClient);
 
   private readonly apiUrl =
-    'http://127.0.0.1:8000/api/entregables/';
+    '/api/proyectos/';
 
   obtenerPorProyecto(proyectoId: number): Observable<Entregable[]> {
     const params = new HttpParams()
