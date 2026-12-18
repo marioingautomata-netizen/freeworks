@@ -23,10 +23,20 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = 'django-insecure-%y9gnpw74-onxqvme#i(9t!ox43ah*bn)(^!=*h)g1&tje3v(d'
 # Permitir definir la clave desde Docker.
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", SECRET_KEY)
+
+SECRET_KEY = os.environ.get(
+    "DJANGO_SECRET_KEY",
+    "freeworks-clave-insegura-solo-para-desarrollo-local"
+)
+
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+
+DEBUG = os.environ.get(
+    "DJANGO_DEBUG",
+    "True"
+).lower() in ("true", "1", "yes")
+
 
 
 ALLOWED_HOSTS = os.environ.get(

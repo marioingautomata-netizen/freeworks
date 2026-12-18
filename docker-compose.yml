@@ -11,6 +11,7 @@ services:
       DJANGO_DB_PATH: /data/db.sqlite3
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Configura DJANGO_SECRET_KEY}
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
+      DJANGO_DEBUG: "False"
 
     volumes:
       - sqlite_data:/data
